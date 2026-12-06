@@ -1,0 +1,36 @@
+{
+  "name": "time-keeper.js",
+  "version": "0.1.0",
+  "description": "A date, date range and time picker for the browser: one script, one stylesheet",
+  "main": "time-keeper.js",
+  "browser": "time-keeper.js",
+  "style": "time-keeper.css",
+  "files": [
+    "time-keeper.js",
+    "time-keeper.css",
+    "locales/",
+    "docs/",
+    "README.md",
+    "Changes",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node bin/time-keeper-test.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "keywords": [
+    "datepicker",
+    "date-picker",
+    "date-range",
+    "daterangepicker",
+    "time-picker",
+    "calendar",
+    "accessibility",
+    "i18n",
+    "es5",
+    "no-build",
+    "no-dependencies"
+  ],
+  "author": "LNATION",
+  "license": "MIT"
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimeKeeper demo</title>
+  <link rel="stylesheet" href="../time-keeper.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+
+  <header class="demo-head">
+    <h1>TimeKeeper</h1>
+    <p>A date, date range and time picker. One script, one stylesheet.</p>
+    <div class="demo-controls">
+      <label>Theme
+        <select id="theme">
+          <option value="">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label>Language
+        <select id="language">
+          <option value="">English</option>
+          <option value="fr">Français</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="demo-grid">
+
+    <section class="demo-card">
+      <h2>One date</h2>
+      <p>Click the field, or press Enter or the Down arrow in it.</p>
+      <label for="single">Date</label>
+      <input type="text" id="single" placeholder="Choose a date">
+    </section>
+
+    <section class="demo-card">
+      <h2>Chosen at once</h2>
+      <p><code>autoApply</code>: a click writes the date and closes, with no Apply button.</p>
+      <label for="auto">Date</label>
+      <input type="text" id="auto" placeholder="Choose a date">
+    </section>
+
+    <section class="demo-card">
+      <h2>A range</h2>
+      <p>Two clicks, a drag across the days, or a preset.</p>
+      <label for="range">Dates</label>
+      <input type="text" id="range" placeholder="Choose two dates">
+    </section>
+
+    <section class="demo-card">
+      <h2>Date and time</h2>
+      <p>A twelve hour clock in steps of five minutes.</p>
+      <label for="time">Appointment</label>
+      <input type="text" id="time" placeholder="Choose a date and a time">
+    </section>
+
+    <section class="demo-card">
+      <h2>Limits</h2>
+      <p>The next ninety days, weekdays only, week numbers shown, weeks from Monday.</p>
+      <label for="limits">Delivery</label>
+      <input type="text" id="limits" placeholder="Choose a weekday">
+    </section>
+
+    <section class="demo-card">
+      <h2>From attributes</h2>
+      <p>No script: <code>data-time-keeper</code> on the field and an attribute for each option.</p>
+      <label for="attributes">Stay</label>
+      <input type="text" id="attributes" placeholder="Choose two dates"
+             data-time-keeper data-mode="range" data-format="D MMM YYYY" data-separator=" to "
+             data-show-ranges="false" data-auto-apply="true" data-size="small">
+    </section>
+
+    <section class="demo-card demo-card--wide">
+      <h2>In the page</h2>
+      <p>A calendar drawn in an element of yours writes each choice at once.</p>
+      <div class="demo-inline">
+        <div id="inline-calendar"></div>
+        <div>
+          <label for="inline">Chosen</label>
+          <input type="text" id="inline" readonly>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-card demo-card--wide">
+      <h2>What the page hears</h2>
+      <p>Each picker above reports here through <code>TimeKeeper.on()</code>.</p>
+      <ol id="log" class="demo-log" aria-live="polite"></ol>
+    </section>
+
+  </main>
+
+  <script src="../time-keeper.js"></script>
+  <script src="../locales/fr.js"></script>
+  <script src="demo.js"></script>
+
+</body>
+</html>

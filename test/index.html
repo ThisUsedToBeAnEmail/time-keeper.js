@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimeKeeper tests</title>
+  <link rel="stylesheet" href="../time-keeper.css">
+  <link rel="stylesheet" href="test.css">
+</head>
+<body>
+
+  <header class="test-head">
+    <h1>TimeKeeper tests</h1>
+    <button type="button" id="run" class="test-run" disabled>Run</button>
+    <p id="summary" role="status" aria-live="polite">Loading</p>
+    <div class="test-bar" aria-hidden="true"><div id="bar"></div></div>
+  </header>
+
+  <ol id="failures" class="test-failures"></ol>
+
+  <div id="test-fixture"></div>
+
+  <script src="../time-keeper.js"></script>
+  <script src="../locales/fr.js"></script>
+  <script src="harness.js"></script>
+  <script src="a11y-utils.js"></script>
+  <script src="support.js"></script>
+  <script src="manifest.js"></script>
+  <script src="run.js"></script>
+
+</body>
+</html>

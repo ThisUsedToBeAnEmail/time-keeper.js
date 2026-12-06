@@ -1,0 +1,714 @@
+/**
+ * TimeKeeper 0.1.0
+ *
+ * The stylesheet of time-keeper.js. Every colour, radius and font is a custom property
+ * named --time-keeper-*, set on :root, so a page restyles its pickers by setting a few
+ * of them. The sizes of a calendar are set on .time-keeper itself.
+ *
+ * Light is the default. Dark applies under [data-theme="dark"] or .time-keeper-dark,
+ * and when the system asks for dark and the page has not said data-theme="light" or
+ * .time-keeper-light on its root element.
+ *
+ * @license MIT
+ */
+
+/* ============================================================
+   Tokens
+   ============================================================ */
+
+:root {
+  --time-keeper-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --time-keeper-radius: 6px;
+  --time-keeper-radius-sm: 4px;
+  --time-keeper-transition: 150ms ease;
+  --time-keeper-z-index: 1050;
+
+  --time-keeper-bg: #ffffff;
+  --time-keeper-bg-secondary: #f6f8fa;
+  --time-keeper-bg-hover: #eaeef2;
+  --time-keeper-text: #1f2328;
+  --time-keeper-text-muted: #656d76;
+  --time-keeper-border: #d0d7de;
+
+  --time-keeper-accent: #0969da;
+  --time-keeper-accent-rgb: 9, 105, 218;
+  --time-keeper-accent-hover: #0757b8;
+  --time-keeper-accent-contrast: #ffffff;
+
+  --time-keeper-weekend-bg: #f6f8fa;
+  --time-keeper-range-bg: rgba(var(--time-keeper-accent-rgb), 0.14);
+  --time-keeper-today-ring: var(--time-keeper-accent);
+  --time-keeper-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  --time-keeper-focus-color: var(--time-keeper-accent);
+  --time-keeper-focus-width: 2px;
+  --time-keeper-focus-offset: 2px;
+}
+
+[data-theme="dark"],
+.time-keeper-dark {
+  --time-keeper-bg: #161b22;
+  --time-keeper-bg-secondary: #0d1117;
+  --time-keeper-bg-hover: #2d333b;
+  --time-keeper-text: #e6edf3;
+  --time-keeper-text-muted: #9da7b3;
+  --time-keeper-border: #30363d;
+
+  --time-keeper-accent: #1f6feb;
+  --time-keeper-accent-rgb: 31, 111, 235;
+  --time-keeper-accent-hover: #388bfd;
+  --time-keeper-accent-contrast: #ffffff;
+
+  --time-keeper-weekend-bg: #1c2128;
+  --time-keeper-range-bg: rgba(var(--time-keeper-accent-rgb), 0.28);
+  --time-keeper-today-ring: #58a6ff;
+  --time-keeper-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  --time-keeper-focus-color: #58a6ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.time-keeper-light) {
+    --time-keeper-bg: #161b22;
+    --time-keeper-bg-secondary: #0d1117;
+    --time-keeper-bg-hover: #2d333b;
+    --time-keeper-text: #e6edf3;
+    --time-keeper-text-muted: #9da7b3;
+    --time-keeper-border: #30363d;
+
+    --time-keeper-accent: #1f6feb;
+    --time-keeper-accent-rgb: 31, 111, 235;
+    --time-keeper-accent-hover: #388bfd;
+    --time-keeper-accent-contrast: #ffffff;
+
+    --time-keeper-weekend-bg: #1c2128;
+    --time-keeper-range-bg: rgba(var(--time-keeper-accent-rgb), 0.28);
+    --time-keeper-today-ring: #58a6ff;
+    --time-keeper-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+    --time-keeper-focus-color: #58a6ff;
+  }
+}
+
+/* ============================================================
+   The picker
+   ============================================================ */
+
+.time-keeper {
+  --time-keeper-day-size: 36px;
+  --time-keeper-cell-padding: 2px;
+  --time-keeper-padding: 0.75rem;
+  --time-keeper-font-size: 0.875rem;
+  --time-keeper-font-size-sm: 0.75rem;
+
+  /* seven days, the space round each, the space either side, the border */
+  --time-keeper-panel-width: calc(
+    (7 * var(--time-keeper-day-size)) +
+    (14 * var(--time-keeper-cell-padding)) +
+    (2 * var(--time-keeper-padding))
+  );
+
+  position: absolute;
+  z-index: var(--time-keeper-z-index);
+  display: none;
+  box-sizing: border-box;
+  width: calc(var(--time-keeper-panel-width) + 2px);
+  max-width: calc(100vw - 1rem);
+  overflow: hidden;
+  font-family: var(--time-keeper-font);
+  font-size: var(--time-keeper-font-size);
+  line-height: 1.4;
+  color: var(--time-keeper-text);
+  text-align: start;
+  background: var(--time-keeper-bg);
+  border: 1px solid var(--time-keeper-border);
+  border-radius: var(--time-keeper-radius);
+  box-shadow: var(--time-keeper-shadow);
+}
+
+.time-keeper *,
+.time-keeper *::before,
+.time-keeper *::after {
+  box-sizing: border-box;
+}
+
+.time-keeper--open {
+  display: block;
+}
+
+.time-keeper--inline {
+  position: relative;
+  z-index: auto;
+  display: block;
+  box-shadow: none;
+}
+
+/* ============================================================
+   Sizes
+   ============================================================ */
+
+.time-keeper--range {
+  --time-keeper-day-size: 32px;
+  --time-keeper-padding: 0.5rem;
+}
+
+/* two calendars and the line between them */
+.time-keeper--range.time-keeper--horizontal {
+  width: calc((var(--time-keeper-panel-width) * 2) + 3px);
+}
+
+.time-keeper--small {
+  --time-keeper-day-size: 28px;
+  --time-keeper-padding: 0.5rem;
+  --time-keeper-font-size: 0.8125rem;
+  --time-keeper-font-size-sm: 0.6875rem;
+}
+
+.time-keeper--small.time-keeper--range {
+  --time-keeper-day-size: 26px;
+}
+
+.time-keeper--compact {
+  --time-keeper-day-size: 24px;
+  --time-keeper-padding: 0.375rem;
+  --time-keeper-font-size: 0.75rem;
+  --time-keeper-font-size-sm: 0.625rem;
+}
+
+.time-keeper--compact.time-keeper--range {
+  --time-keeper-day-size: 22px;
+}
+
+/* On a phone the days are finger sized, unless the page asked for a smaller picker.
+   A range picker is compact there by itself: one calendar. */
+@media (max-width: 479.98px) {
+  .time-keeper:not(.time-keeper--small):not(.time-keeper--compact),
+  .time-keeper--range.time-keeper--compact {
+    --time-keeper-day-size: 34px;
+    --time-keeper-padding: 0.5rem;
+    --time-keeper-font-size: 0.875rem;
+    --time-keeper-font-size-sm: 0.75rem;
+  }
+}
+
+/* ============================================================
+   Header
+   ============================================================ */
+
+.time-keeper-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.5rem var(--time-keeper-padding);
+  background: var(--time-keeper-bg-secondary);
+  border-bottom: 1px solid var(--time-keeper-border);
+}
+
+.time-keeper-prev,
+.time-keeper-next {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font: inherit;
+  color: var(--time-keeper-text);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--time-keeper-border);
+  border-radius: var(--time-keeper-radius-sm);
+  transition: background-color var(--time-keeper-transition), border-color var(--time-keeper-transition);
+}
+
+.time-keeper-prev:hover,
+.time-keeper-next:hover {
+  background: var(--time-keeper-bg-hover);
+}
+
+.time-keeper-icon {
+  display: block;
+  pointer-events: none;
+}
+
+.time-keeper-spacer {
+  flex: none;
+  width: 2rem;
+}
+
+.time-keeper-title {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.time-keeper-month-label {
+  font-weight: 600;
+}
+
+.time-keeper select {
+  min-width: 0;
+  max-width: 100%;
+  height: 2rem;
+  padding: 0 0.375rem;
+  font: inherit;
+  font-size: var(--time-keeper-font-size);
+  color: var(--time-keeper-text);
+  cursor: pointer;
+  background-color: var(--time-keeper-bg);
+  border: 1px solid var(--time-keeper-border);
+  border-radius: var(--time-keeper-radius-sm);
+  transition: border-color var(--time-keeper-transition);
+}
+
+.time-keeper select:hover {
+  border-color: var(--time-keeper-accent);
+}
+
+.time-keeper-month,
+.time-keeper-year {
+  font-weight: 500;
+}
+
+.time-keeper-month {
+  flex: 0 1 auto;
+}
+
+.time-keeper-year {
+  flex: none;
+}
+
+.time-keeper--small .time-keeper-prev,
+.time-keeper--small .time-keeper-next,
+.time-keeper--small .time-keeper-spacer {
+  width: 1.75rem;
+}
+
+.time-keeper--small .time-keeper-prev,
+.time-keeper--small .time-keeper-next,
+.time-keeper--small select {
+  height: 1.75rem;
+}
+
+.time-keeper--compact .time-keeper-header {
+  gap: 0.25rem;
+  padding: 0.375rem var(--time-keeper-padding);
+}
+
+.time-keeper--compact .time-keeper-prev,
+.time-keeper--compact .time-keeper-next,
+.time-keeper--compact .time-keeper-spacer {
+  width: 1.5rem;
+}
+
+.time-keeper--compact .time-keeper-prev,
+.time-keeper--compact .time-keeper-next,
+.time-keeper--compact select {
+  height: 1.5rem;
+}
+
+.time-keeper--compact select {
+  padding: 0 0.125rem;
+}
+
+/* ============================================================
+   Calendar
+   ============================================================ */
+
+.time-keeper-calendar {
+  width: calc(100% - (2 * var(--time-keeper-padding)));
+  margin: 0.25rem var(--time-keeper-padding) 0.5rem;
+  table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: separate;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* a range is dragged across the days, in any direction */
+.time-keeper--range .time-keeper-calendar {
+  touch-action: none;
+}
+
+.time-keeper-calendar th {
+  padding: 0.375rem 0;
+  overflow: hidden;
+  font-size: var(--time-keeper-font-size-sm);
+  font-weight: 500;
+  color: var(--time-keeper-text-muted);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.time-keeper-calendar td {
+  padding: var(--time-keeper-cell-padding);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.time-keeper-calendar th.time-keeper-weeknum {
+  width: 2rem;
+}
+
+.time-keeper-calendar td.time-keeper-weeknum {
+  font-size: var(--time-keeper-font-size-sm);
+  color: var(--time-keeper-text-muted);
+  border-inline-end: 1px solid var(--time-keeper-border);
+}
+
+/* ============================================================
+   Days
+   ============================================================ */
+
+.time-keeper-day {
+  position: relative;
+  height: calc(var(--time-keeper-day-size) + (2 * var(--time-keeper-cell-padding)));
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  border-radius: var(--time-keeper-radius-sm);
+  transition: background-color var(--time-keeper-transition), color var(--time-keeper-transition);
+}
+
+.time-keeper-day--weekend {
+  background: var(--time-keeper-weekend-bg);
+}
+
+.time-keeper-day--other-month {
+  color: var(--time-keeper-text-muted);
+}
+
+.time-keeper-day:hover {
+  background: var(--time-keeper-bg-hover);
+}
+
+.time-keeper-day--today {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--time-keeper-today-ring);
+}
+
+.time-keeper-day--in-range,
+.time-keeper-day--hover-range {
+  background: var(--time-keeper-range-bg);
+  border-radius: 0;
+}
+
+.time-keeper-day--selected,
+.time-keeper-day--selected:hover {
+  font-weight: 600;
+  color: var(--time-keeper-accent-contrast);
+  background: var(--time-keeper-accent);
+}
+
+.time-keeper-day--selected.time-keeper-day--today {
+  box-shadow: inset 0 0 0 2px var(--time-keeper-accent), inset 0 0 0 3px var(--time-keeper-accent-contrast);
+}
+
+.time-keeper-day--range-start {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.time-keeper-day--range-end {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.time-keeper-day--range-start.time-keeper-day--range-end {
+  border-radius: var(--time-keeper-radius-sm);
+}
+
+.time-keeper-day--disabled,
+.time-keeper-day--disabled:hover {
+  color: var(--time-keeper-text-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+  background: transparent;
+  opacity: 0.55;
+}
+
+/* ============================================================
+   Range layout
+   ============================================================ */
+
+.time-keeper-presets-dropdown {
+  padding: 0.5rem var(--time-keeper-padding);
+  background: var(--time-keeper-bg-secondary);
+  border-bottom: 1px solid var(--time-keeper-border);
+}
+
+.time-keeper-presets-select {
+  width: 100%;
+}
+
+.time-keeper-calendars {
+  display: flex;
+  flex-direction: row;
+}
+
+.time-keeper-panel {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.time-keeper-panel--left:not(:last-child) {
+  border-inline-end: 1px solid var(--time-keeper-border);
+}
+
+/* ============================================================
+   Time
+   ============================================================ */
+
+.time-keeper-time,
+.time-keeper-times {
+  padding: 0.5rem var(--time-keeper-padding);
+  background: var(--time-keeper-bg-secondary);
+  border-top: 1px solid var(--time-keeper-border);
+}
+
+.time-keeper-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.time-keeper-time--start,
+.time-keeper-time--end {
+  flex: 1 1 auto;
+  padding: 0;
+  background: transparent;
+  border-top: none;
+}
+
+.time-keeper-time-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.time-keeper-time-label {
+  margin-inline-end: 0.375rem;
+  font-size: var(--time-keeper-font-size-sm);
+  font-weight: 500;
+  color: var(--time-keeper-text-muted);
+}
+
+.time-keeper-time-separator {
+  font-weight: 600;
+  color: var(--time-keeper-text-muted);
+}
+
+.time-keeper-hour,
+.time-keeper-minute,
+.time-keeper-second,
+.time-keeper-period {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Actions
+   ============================================================ */
+
+.time-keeper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem var(--time-keeper-padding);
+  background: var(--time-keeper-bg-secondary);
+  border-top: 1px solid var(--time-keeper-border);
+}
+
+.time-keeper--range .time-keeper-actions {
+  justify-content: space-between;
+}
+
+.time-keeper-range-display {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--time-keeper-font-size-sm);
+  color: var(--time-keeper-text-muted);
+}
+
+.time-keeper-start,
+.time-keeper-end {
+  font-weight: 500;
+  color: var(--time-keeper-text);
+  white-space: nowrap;
+}
+
+.time-keeper-separator {
+  white-space: pre;
+}
+
+.time-keeper-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.time-keeper-clear,
+.time-keeper-cancel,
+.time-keeper-apply {
+  height: 2rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: var(--time-keeper-font-size);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: var(--time-keeper-radius-sm);
+  transition: background-color var(--time-keeper-transition), border-color var(--time-keeper-transition);
+}
+
+.time-keeper-clear,
+.time-keeper-cancel {
+  color: var(--time-keeper-text);
+  background: transparent;
+  border: 1px solid var(--time-keeper-border);
+}
+
+.time-keeper-clear:hover,
+.time-keeper-cancel:hover {
+  background: var(--time-keeper-bg-hover);
+}
+
+.time-keeper-apply {
+  color: var(--time-keeper-accent-contrast);
+  background: var(--time-keeper-accent);
+  border: 1px solid var(--time-keeper-accent);
+}
+
+.time-keeper-apply:hover {
+  background: var(--time-keeper-accent-hover);
+  border-color: var(--time-keeper-accent-hover);
+}
+
+.time-keeper--small .time-keeper-clear,
+.time-keeper--small .time-keeper-cancel,
+.time-keeper--small .time-keeper-apply {
+  height: 1.75rem;
+  padding: 0 0.5rem;
+}
+
+.time-keeper--compact .time-keeper-actions {
+  gap: 0.375rem;
+  padding: 0.375rem var(--time-keeper-padding);
+}
+
+.time-keeper--compact .time-keeper-range-display {
+  flex: 1 0 100%;
+  justify-content: center;
+}
+
+.time-keeper--compact .time-keeper-buttons {
+  flex: 1 1 auto;
+  gap: 0.25rem;
+}
+
+.time-keeper--compact .time-keeper-clear,
+.time-keeper--compact .time-keeper-cancel,
+.time-keeper--compact .time-keeper-apply {
+  flex: 1 1 0;
+  height: 1.5rem;
+  padding: 0 0.25rem;
+}
+
+/* ============================================================
+   Focus
+   ============================================================ */
+
+.time-keeper button:focus-visible,
+.time-keeper select:focus-visible {
+  outline: var(--time-keeper-focus-width) solid var(--time-keeper-focus-color);
+  outline-offset: var(--time-keeper-focus-offset);
+}
+
+.time-keeper-day:focus {
+  outline: none;
+}
+
+.time-keeper-day:focus-visible {
+  z-index: 1;
+  outline: var(--time-keeper-focus-width) solid var(--time-keeper-focus-color);
+  outline-offset: calc(-1 * var(--time-keeper-focus-width));
+}
+
+.time-keeper-day--selected:focus-visible {
+  box-shadow: inset 0 0 0 calc(var(--time-keeper-focus-width) + 1px) var(--time-keeper-accent-contrast);
+}
+
+/* ============================================================
+   Right to left
+   ============================================================ */
+
+[dir="rtl"] .time-keeper-icon {
+  transform: scaleX(-1);
+}
+
+/* ============================================================
+   Contrast, motion and print
+   ============================================================ */
+
+@media (prefers-contrast: more) {
+  .time-keeper {
+    --time-keeper-border: currentColor;
+    --time-keeper-focus-width: 3px;
+  }
+
+  .time-keeper-day--today {
+    box-shadow: inset 0 0 0 3px var(--time-keeper-today-ring);
+  }
+}
+
+@media (forced-colors: active) {
+  .time-keeper-day--selected,
+  .time-keeper-day--selected:hover {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .time-keeper-day--in-range,
+  .time-keeper-day--hover-range {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  .time-keeper-day--today {
+    box-shadow: none;
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+
+  .time-keeper-day--disabled {
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time-keeper *,
+  .time-keeper *::before,
+  .time-keeper *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .time-keeper:not(.time-keeper--inline) {
+    display: none !important;
+  }
+}
